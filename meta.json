@@ -33,5 +33,12 @@
     "density"
   ],
   "version": "34",
-  "status": "working"
+  "status": "working",
+  "provides": [
+    {
+      "what": "Piston Lab: particles in a piston with locked controls and pressure readout",
+      "where": "index.html",
+      "use": "Copy the code from index.html (search for \"Piston Lab\")"
+    }
+  ]
 }
