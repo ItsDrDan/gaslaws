@@ -317,7 +317,7 @@ main.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
 </style><script src="https://itsdrdan.github.io/games/track.js" defer></script>
 
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
-<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><script src="https://itsdrdan.github.io/games/brand/tour.v1.js"></script><!-- shared first-time tour (never edited; a change is a new version) --><!-- shared number reading (never edited; a change is a new version) -->
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script><script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script><!-- shared first-time tour (never edited; a change is a new version) --><!-- shared number reading (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
@@ -1248,7 +1248,7 @@ byId('labQ').onclick=e=>{const p=e.target.closest('[data-lp]');if(p)return labPr
  let dq='',dopen='';try{const u=new URLSearchParams(location.search);dq=(u.get('quest')||'').toLowerCase();dopen=(u.get('open')||'').toLowerCase();}catch(e){}
  if(dq&&(dq==='check'||courseQuests().some(q=>q[0]===dq))){S.quest=dq;S.quiz=null;setView('practice');ensurePlay();}
  else if(dopen==='lab'){const d=byId('labSection'),go=()=>d.scrollIntoView({block:'start',behavior:'auto'});d.open=true;go();if(document.readyState!=='complete')addEventListener('load',go,{once:true});}
- /* first-time tour (games/brand/tour.v1.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
+ /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
  if(window.ddTour)ddTour.init({id:'gaslaws',button:'#tourSlot',isNew:()=>!P.attempts&&!P.xp,auto:()=>!dq&&!dopen,steps:[
   ['#course','Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which problems you get.'],
   ['#viewTabs','<b>Learn Trail</b> teaches one idea at a time. <b>Practice Quests</b> are mixed problems on your own for XP. New? Start with Learn Trail.'],
