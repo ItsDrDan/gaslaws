@@ -18,3 +18,9 @@ Exit code 1 on any failure.
 `NODE_PATH=/path/to/node_modules node tools/check-deeplink.js` (needs the `playwright` package)
 
 Loads `index.html` in Chromium at a phone size (390×844, touch) and a desktop size and checks the demo deep links: `?quest=lab` opens the Piston Lab Practice Quest (Predict, then the lab inside the question), `?open=lab` opens the free-play panel and scrolls to it, both with `?course=1A` too, and the plain URL still opens the Learn Trail with the panel closed. Fails on any console error. Shared scripts load from the sibling `games`/`questionbank` clones; `track.js` is stubbed.
+
+`node tools/check-mathfmt.js [n]` (default n = 150 per topic; v37)
+
+Runs the page's script in Node (no browser) and generates questions in every Learn Trail topic and Practice Quest for CHEM 3A and CHEM 1A, Piston Lab included. Every student-facing text goes through the same display helpers the page uses (`mT` for prompts, options, hints, cards; `mD` for worked steps and explanations), which call the shared `games/brand/mathfmt.v1.js` (OpenStax-style italic variables, stacked fractions, centered worked lines). Fails if `ddMath.verify()` says the wording changed, if a centered equation is empty or inside a button, if a fraction has an empty part, or if a phase label, a unit after a number, a formula letter or a non-variable is italic. Needs the `games` clone next to this repo.
+
+Changelog: v37 (2026-12-08) OpenStax-style equations: worked steps on centered lines, stacked fractions (also P₁V₁/P₂ and PV/RT), italic P, V, n, T, R, M, m, d, u, χ, long setups wrap between factors on a phone. Display only.
