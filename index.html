@@ -459,9 +459,9 @@ const MV='(?:[PVnTRMmdu]|χ)(?:<sub>[^<]*</sub>|[₀-₉]+)?',SLASH=new RegExp('
 const mPre=h=>String(h).split(/(<(?!\/?sub\b)[^>]*>)/).map((p,i)=>i%2?p:p.replace(SLASH,(m,a,b)=>ddMath.fr(ddMath.ts(a),ddMath.ts(b.replace(/^\((.*)\)$/,'$1')))).replace(/½mu²/g,'½'+ddMath.v('m')+ddMath.v('u')+'²')).join('');
 const mT=h=>window.ddMath&&h?ddMath.ts(mPre(h)):h;
 /* mD: a step that continues the line above ("= 0.0160 kg/mol") is centered too; a sig-fig note after a worked line, "(3 sig figs, …)", sits under it */
-/* a long setup fraction in a centered line may wrap between its (…)(…) factors on a phone, never inside one */
+/* a long setup fraction in a centered line may wrap between its (…)(…) factors on a phone, never inside one (done before ddMath, so its own factor split never cuts into this fraction markup) */
 const facWrap=h=>h.replace(/<span class="(num|den)">([^<]*(?:<(?!\/span>)[^<]*)*)<\/span>/g,(m,c,x)=>'<span class="'+c+'">'+x.split(/(<[^>]*>)/).map((p,i)=>i%2?p:p.replace(/ /g,'\u00a0').replace(/\)\(/g,')<wbr>(')).join('')+'</span>');
-function mD(h){const r=mD0(h);return r&&window.ddMath?facWrap(r):r;}
+function mD(h){return mD0(window.ddMath&&h?facWrap(String(h)):h);}
 function mD0(h){if(!window.ddMath||!h)return h;h=String(h);const t=h.replace(/<[^>]*>/g,'').trim();
  if(/^= [^:;]*$/.test(t)&&!/[A-Za-z]{5,}/.test(t))return ddMath.eq(ddMath.ts(mPre(h)));
  const n=h.match(/^([\s\S]+?) (\((?:\d+ sig figs?|adding|subtracting)[^()]*\))$/);if(n){const e=ddMath.disp(mPre(n[1]));if(/^<span class="dd-eq">[\s\S]*<\/span>$/.test(e)&&e.indexOf('<span class="dd-eq">',1)<0)return e+'<span class="eq-note">'+n[2]+'</span>';}
