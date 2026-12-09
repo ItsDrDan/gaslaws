@@ -323,6 +323,14 @@ main.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
+<style>/* v38 Lab Bench: the lab practical's Collect Hydrogen Gas station (Exp 8a), shown through games/brand/labbench.v1.js */
+.bench-pick{width:100%;max-width:none!important;flex:none!important;margin:12px 0 4px;text-align:left}.bench-pick .ico{font-size:1.5rem;display:grid;place-items:center}
+body.gbench-on #play{display:none!important}body.gbench-on #trail .pick.unit.active{outline:none;transform:none}
+#benchCard .bench-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#benchCard .bench-top h2{margin:0}
+#benchCard .bench-count{font-size:.85rem;font-weight:800;padding:4px 10px;border-radius:999px;background:#e9f3ff;color:#3b5f99}#benchCard .bench-foot{margin-top:12px}#benchCard[hidden]{display:none}
+.mini-data{border-collapse:collapse;margin:8px 0;font-size:.92rem}.mini-data th,.mini-data td{border:1px solid var(--line2);padding:5px 10px;text-align:left}.mini-data th{background:#f4f6fc;font-weight:700}
+.lp-tag{display:inline-block;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#e9f3ff;color:#3b5f99;font-size:.82rem;font-weight:800;font-style:normal}</style>
 <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script><!-- shared OpenStax-style math display (never edited; a change is a new version) -->
 <script src="https://itsdrdan.github.io/questionbank/whys.js" defer></script>
 <script>
@@ -348,8 +356,9 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
   <button type="button" role="tab" data-view="learn"><span class="ms-ico" aria-hidden="true">🥾</span><span><b>Learn Trail</b><small>New to this? Watch an example, then solve one step by step.</small></span></button>
   <button type="button" role="tab" data-view="practice"><span class="ms-ico" aria-hidden="true">🎯</span><span><b>Practice Quests</b><small>Ready? Solve mixed problems on your own and earn XP.</small></span></button>
  </div>
- <section id="learnView"><h2 class="pick-head">Pick a stop on the trail. New? Start at 1.</h2><div class="picker units" id="trail"></div><p class="swipe-hint">Swipe for more →</p></section>
+ <section id="learnView"><h2 class="pick-head">Pick a stop on the trail. New? Start at 1.</h2><div class="picker units" id="trail"></div><p class="swipe-hint">Swipe for more →</p><button type="button" class="pick unit bench-pick" id="benchPick" data-gbench style="--mb:#e9f3ff;--ma:#7a9fd6"><span class="ico" aria-hidden="true">🧪</span><span class="ptxt"><b>Lab Bench: Collect H₂ Gas</b><small>The same station as on the CHEM 3A lab practical (Exp 8a). Goes with stop 4, Gas Mixtures.</small></span></button></section>
  <section id="practiceView" hidden><div class="featured" id="featured"></div><div class="divider"><span>or practice one topic</span></div><nav class="picker units topics" id="modeGrid"></nav><p class="swipe-hint">Swipe for more →</p></section>
+ <section class="panel section" id="benchCard" hidden aria-label="Lab Bench: Collect H₂ Gas"><div class="bench-top"><h2>🧪 Lab Bench: Collect H₂ Gas</h2><span class="bench-count" id="benchCount"></span></div><p class="note-small">This is the same hands-on station you will see on the CHEM 3A lab practical (Exp 8a): weigh the Mg ribbon, collect H₂ over water, read the gas tube, then use Dalton’s law and PV = nRT to find R.</p><div id="benchMount"></div><div class="bench-foot"><button type="button" class="dd-btn-quiet" id="benchLeave">← Back to Gas Mixtures</button></div></section>
  <main class="panel" id="play">
   <div class="play-head"><h2 class="play-title" id="playTitle"></h2><button type="button" id="next" class="dd-btn-quiet">Skip ↻</button></div>
   <div class="skills" id="skillRow" hidden></div><div class="stepper" id="trailSteps" hidden></div><div class="coach" id="coach" role="status" aria-live="polite"></div>
@@ -736,6 +745,66 @@ function genWet(){const c=C(),tt=+pick(Object.keys(VP)),pw=VP[tt],g=pick(['O2','
  return {mode:'Gas over water',equationHTML:`P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub> · then PV = nRT`,visual:vis,prompt:base+` How many ${t==='mass'?'grams':'moles'} of ${fhtml(g)} were collected?`,kind:'numeric',answer:t==='mass'?n*M:n,unit:t==='mass'?'g':'mol',sf:3,
   hints:['First subtract the water vapor pressure to get the dry-gas pressure.','Then use PV = nRT with P in atm, V in L, T in K.'],guide,traps:[{v:(Pt/760)*V/(R*Kof(tt))*(t==='mass'?M:1),msg:'Close! You used the total pressure. Subtract the water vapor pressure first.'}],video:'wet'};}
 
+/* Level 11b (v38): the CHEM 3A lab practical's written questions for Exp 8a (Gas Constant R: Mg + HCl, H₂ collected over water).
+   Same numbers, rules and wrong-answer notes as K8a in ItsDrDan/labpractical (gasRun, VP table, 1 in Hg = 25.4 mmHg). */
+const VP8A={18:15.5,19:16.5,20:17.5,21:18.7,22:19.8,23:21.1,24:22.4,25:23.8,26:25.2,27:26.7,28:28.3};
+const r8a=(a,b,dp)=>+(a+Math.random()*(b-a)).toFixed(dp);
+function gasRun8a(){const mg=r8a(0.0300,0.0440,4),T=rint(19,27),Pin=r8a(29.55,30.15,2),Pmm=Pin*25.4,Ph=Pmm-VP8A[T],n=mg/24.31,V=n*0.08206*(T+273.15)/(Ph/760)*1000*r8a(0.97,1.03,3);
+ let Vr=+Math.min(V,49.5).toFixed(2);if(Math.round(Vr*100)%10===0)Vr=+(Vr+0.03).toFixed(2);return {mg,T,Pin,Pmm,Ph,n,V:Vr};}
+const LP8A='<span class="lp-tag">🧪 From the CHEM 3A lab practical · Exp 8a</span><br>';
+function vpTable8a(hl){const all=Object.entries(VP8A),i=Math.max(0,Math.min(all.length-6,all.findIndex(([t])=>+t===hl)-2));/* 6 columns around the water temperature fit a phone */return '<div class="mini-table">'+all.slice(i,i+6).map(([t,p])=>'<span class="'+(+t===hl?'hl':'')+'">'+t+' °C</span><span class="'+(+t===hl?'hl':'')+'">'+p.toFixed(1)+'</span>').join('')+'</div><div class="g-note">P<sub>water</sub> in mmHg (the lab practical’s table)</div>';}
+function genLab8a(){const RX=rxnHTML('Mg(s) + 2 HCl(aq) → MgCl2(aq) + H2(g)'),t=pick(['moles','grams','pH2','atm','R','R','pct','idea','idea']);
+ const molStep=g=>solveStep('Moles of Mg','Divide by the molar mass of Mg (24.31 g/mol).',`${g.mg.toFixed(4)} g × ${frac('1 mol Mg','24.31 g')}`,g.n,'mol');
+ const ratioStep=g=>solveStep('Mole ratio','Mg : H₂ is 1 : 1 (the coefficients).',`${fmt(g.n,4)} mol Mg × ${frac('1 mol H₂','1 mol Mg')}`,g.n,'mol');
+ if(t==='moles'){const g=gasRun8a();
+  return {mode:'Lab practical · Moles of H₂',tpl:'lab8a.moles',equationHTML:RX,prompt:LP8A+`A <span class="measure">${g.mg.toFixed(4)} g</span> piece of magnesium ribbon reacts completely with HCl. How many <b>moles of H₂</b> form?`,kind:'numeric',answer:g.n,unit:'mol',sf:3,
+   hints:['Grams Mg → mol Mg (24.31 g/mol) → mol H₂ (1 : 1).','0.0300 g has 3 sig figs (the leading zeros do not count), so round to 3.'],guide:[molStep(g),ratioStep(g)],
+   traps:[{v:g.mg*24.31,msg:'You multiplied by the molar mass. Grams → moles means <b>divide</b> by 24.31 g/mol.'},{v:g.n*2,msg:'The ratio is <b>1 mol H₂ : 1 mol Mg</b>. The 2 in front of HCl does not belong in this step.'},{v:g.mg/2.016,msg:'Start from the <b>magnesium</b>: divide by 24.31 g/mol (Mg), not 2.016 (H₂).'}],
+   finalExplain:`${g.mg.toFixed(4)} g ÷ 24.31 g/mol × (1 mol H₂ / 1 mol Mg) = <b>${fmt(g.n,3)} mol H₂</b>.`,video:'stoich'};}
+ if(t==='grams'){const g=gasRun8a(),m=g.n*2.016;
+  return {mode:'Lab practical · Theoretical yield of H₂',tpl:'lab8a.gramsH2',equationHTML:RX,prompt:LP8A+`If a student used a <span class="measure">${g.mg.toFixed(4)} g</span> piece of magnesium, what is the theoretical yield of hydrogen gas in grams?`,kind:'numeric',answer:m,unit:'g',sf:3,
+   hints:['g Mg → mol Mg → mol H₂ → g H₂ (2.016 g/mol).','Round to 3 sig figs, like the mass of Mg.'],guide:[molStep(g),ratioStep(g),solveStep('Grams of H₂','Multiply by the molar mass of H₂ (2.016 g/mol).',`${fmt(g.n,4)} mol × ${frac('2.016 g','1 mol')}`,m,'g')],
+   traps:[{v:g.n,msg:'That is <b>moles</b> of H₂. Multiply by 2.016 g/mol to get grams.'},{v:g.n*1.008,msg:'H₂ has <b>two</b> H atoms: its molar mass is 2.016 g/mol.'},{v:g.mg,msg:'The mass of H₂ is not the mass of Mg. Go through moles: ÷ 24.31, × 1/1, × 2.016.'}],
+   finalExplain:`${g.mg.toFixed(4)} ÷ 24.31 × 1/1 × 2.016 = <b>${fmt(m,3)} g H₂</b>.`,video:'stoich'};}
+ if(t==='pH2'){const g=gasRun8a(),pw=VP8A[g.T];
+  return {mode:'Lab practical · Pressure of H₂ (Dalton’s law)',tpl:'lab8a.pH2',equationHTML:'P<sub>total</sub> = P<sub>H₂</sub> + P<sub>water</sub> · 1 in Hg = 25.4 mmHg',visual:vpTable8a(g.T),prompt:LP8A+`The room’s pressure gauge reads <span class="measure">${g.Pin.toFixed(2)} in Hg</span> and the water is at <span class="measure">${g.T}.0 °C</span>. What is the pressure of the hydrogen gas in the tube, in mmHg?`,kind:'numeric',answer:g.Ph,unit:'mmHg',sf:4,tagText:'1 decimal place (0.1 mmHg)',
+   hints:['Convert the room pressure to mmHg, then subtract the vapor pressure of water at that temperature.','1 in Hg = 25.4 mmHg. The table gives P<sub>water</sub> in mmHg.'],
+   guide:[{title:'Room pressure',ask:`Convert ${g.Pin.toFixed(2)} in Hg to mmHg.`,setup:`${g.Pin.toFixed(2)} in Hg × ${frac('25.4 mmHg','1 in Hg')}`,explain:`${g.Pin.toFixed(2)} × 25.4 = <b>${g.Pmm.toFixed(1)} mmHg</b>`,kind:'numeric',answer:g.Pmm,unit:'mmHg'},
+    {title:'Look up',ask:`What is the vapor pressure of water at ${g.T}.0 °C (mmHg)?`,explain:`P<sub>water</sub> = <b>${pw.toFixed(1)} mmHg</b>`,kind:'numeric',answer:pw,unit:'mmHg'},
+    {title:'Pressure of H₂',ask:'Subtract: P<sub>H₂</sub> = P<sub>total</sub> − P<sub>water</sub>',setup:`${g.Pmm.toFixed(1)} mmHg − ${pw.toFixed(1)} mmHg`,explain:`${g.Pmm.toFixed(1)} − ${pw.toFixed(1)} = <b>${g.Ph.toFixed(1)} mmHg</b>`,kind:'numeric',answer:g.Ph,unit:'mmHg'}],
+   traps:[{v:g.Pmm,msg:'That is the total pressure. Subtract the water vapor pressure.'},{v:g.Pin-pw,msg:'Convert in Hg to mmHg first (× 25.4).'},{v:g.Pmm+pw,msg:'Water vapor adds to the pressure in the tube, so <b>subtract</b> it to get the H₂.'}],
+   finalExplain:`${g.Pin.toFixed(2)} × 25.4 = ${g.Pmm.toFixed(1)} mmHg. ${g.Pmm.toFixed(1)} − ${pw.toFixed(1)} = <b>${g.Ph.toFixed(1)} mmHg</b>.`,video:'wet'};}
+ if(t==='atm'){const p=r8a(720,760,1),a=p/760;
+  return {mode:'Lab practical · mmHg → atm',tpl:'lab8a.toAtm',equationHTML:'1 atm = 760 mmHg (exact)',prompt:LP8A+`Convert <span class="measure">${p.toFixed(1)} mmHg</span> to atmospheres.`,kind:'numeric',answer:a,unit:'atm',sf:4,
+   hints:['Divide by 760.','760 is exact, so keep the 4 sig figs of the pressure.'],guide:[pStep(p,'mmHg','P')],
+   traps:[{v:p*760,msg:'You multiplied. An atmosphere is <b>bigger</b> than a mmHg, so the number should get smaller: divide by 760.'},{v:760/p,msg:'Put the pressure on top: mmHg ÷ 760.'}],
+   finalExplain:`${p.toFixed(1)} ÷ 760 = <b>${fmt(a,4)} atm</b>.`,video:'units'};}
+ if(t==='R'){const g=gasRun8a(),P=+(g.Ph/760).toFixed(4),TK=g.T+273.15,nS=Number(g.n.toPrecision(3)),Rx=P*(g.V/1000)/(nS*TK);
+  const table='<table class="mini-data"><tr><th>Moles of H₂ (from Mg)</th><td>'+fmt(nS,3)+' mol</td></tr><tr><th>Pressure of H₂</th><td>'+P.toFixed(4)+' atm</td></tr><tr><th>Volume of H₂</th><td>'+g.V.toFixed(2)+' mL</td></tr><tr><th>Temperature</th><td>'+g.T+'.0 °C</td></tr></table>';
+  return {mode:'Lab practical · Experimental R',tpl:'lab8a.R',equationHTML:'PV = nRT · K = °C + 273.15',visual:table,prompt:LP8A+'Use the data to calculate the experimental value of <b>R</b>.',kind:'numeric',answer:Rx,unit:'L·atm/(mol·K)',sf:3,
+   hints:['R = PV ÷ (nT) with V in liters and T in kelvin.','Round to 3 sig figs, like the moles of H₂.'],
+   guide:[mlStep(g.V),{title:'Kelvin',ask:`Convert T = ${g.T}.0 °C to kelvins.`,setup:`${g.T}.0 + 273.15`,explain:`T = ${g.T}.0 + 273.15 = <b>${TK.toFixed(2)} K</b>`,kind:'numeric',answer:TK,unit:'K'},
+    solveStep('Solve for R','R = PV ÷ (nT)',`R = ${frac(`(${P.toFixed(4)} atm)(${(g.V/1000).toFixed(5)} L)`,`(${fmt(nS,3)} mol)(${TK.toFixed(2)} K)`)}`,Rx,'L·atm/(mol·K)')],
+   traps:[{v:Rx*1000,msg:'Convert mL to L first.'},{v:P*g.V/1000/(nS*g.T),msg:'Use kelvin: add 273.15.'},{v:Rx*760,msg:'Use the pressure in atm, as given.'}],
+   finalExplain:`R = (${P.toFixed(4)})(${(g.V/1000).toFixed(5)}) ÷ [(${fmt(nS,3)})(${TK.toFixed(2)})] = <b>${fmt(Rx,3)} L·atm/(mol·K)</b>.`,video:'ideal'};}
+ if(t==='pct'){const Rx=r8a(0.0770,0.0870,5),e=(Rx-0.08206)/0.08206*100;
+  return {mode:'Lab practical · Percent error',tpl:'lab8a.pctError',equationHTML:'% error = (experimental − accepted) ÷ accepted × 100',prompt:LP8A+`A student’s experimental value of R is <span class="measure">${Rx.toFixed(5)} L·atm/(mol·K)</span>. The accepted value is 0.08206. What is the percent error?`,kind:'abs',tol:Math.max(0.05,Math.abs(e)*0.02),answer:e,shown:e.toFixed(2)+' %',unit:'%',sf:null,tagText:'2 decimal places, keep the sign',
+   hints:['Subtract, divide by the accepted value, × 100.','A negative sign means the result was too low.'],
+   guide:[solveStep('Difference','experimental − accepted',`${Rx.toFixed(5)} − 0.08206`,Rx-0.08206,'L·atm/(mol·K)'),{title:'Percent error',ask:'Divide by the accepted value and multiply by 100.',setup:`${frac(fmt(Rx-0.08206,3),'0.08206')} × 100`,explain:`= <b>${e.toFixed(2)} %</b>`,kind:'numeric',answer:e,unit:'%',abs:Math.max(0.05,Math.abs(e)*0.02)}],
+   traps:[{v:-e,msg:'Watch the sign: it is (experimental − accepted). '+(e<0?'This R is below 0.08206, so the error is negative.':'This R is above 0.08206, so the error is positive.')},{v:e/100,msg:'Multiply by 100 to make it a percent.'}],
+   finalExplain:`(${Rx.toFixed(5)} − 0.08206) ÷ 0.08206 × 100 = <b>${e.toFixed(2)} %</b>.`,video:'ideal'};}
+ const IDEAS=[['Why do you subtract the vapor pressure of water from the room pressure?',
+   [['The gas in the tube is a mix of H₂ and water vapor (Dalton’s law)',''],['Water vapor makes the room pressure too low','The barometer reads the room pressure correctly. The water vapor is <b>inside the tube</b>, mixed with the H₂, and it pushes too.'],['The HCl adds extra pressure','The HCl is dissolved in the water; it is not a gas in the tube. The extra gas in the tube is <b>water vapor</b>.']],
+   'Gas collected over water also contains <b>water vapor</b>, so P<sub>H₂</sub> = P<sub>room</sub> − P<sub>water</sub>.','Think about what is really inside the gas collection tube. The room pressure pushes on all of it.','vp'],
+  ['The magnesium ribbon was not cleaned well (it had an oxide coating). Compared with what that mass of pure Mg should make, how much H₂ do you collect?',
+   [['Too low: less pure Mg reacts, so less H₂ forms',''],['Too high: the oxide makes extra H₂','MgO reacts with HCl too, but it makes MgCl₂ and <b>water</b>, not H₂. Only Mg metal makes H₂.'],['No change','Part of the weighed mass is MgO, not Mg. Less Mg metal means <b>less H₂</b> than that mass of pure Mg would make.']],
+   'Some of the mass is MgO, not Mg, so <b>less H₂</b> forms than expected. (On the report, Q6 asks which <i>measured value</i> is affected: that is the <b>mass of Mg</b>, which is too high because it includes the oxide. Either way, R comes out lower.)','Only Mg metal reacts with HCl to make H₂. MgO reacts too, but it makes water, not H₂. If part of the weighed ribbon is oxide, how much Mg is really there?','oxide'],
+  ['How do you know all the magnesium has reacted?',
+   [['The ribbon is gone and bubbles stop forming',''],['The water turns pink','There is no indicator in this experiment, so nothing turns pink. Watch the ribbon and the bubbles.'],['The tube gets cold','A temperature change does not tell you the Mg is used up. While H₂ is forming you see bubbles; when the Mg runs out, they stop.']],
+   'When the Mg is <b>gone and the bubbling stops</b>, the reaction is done.','Mg + 2 HCl → MgCl₂ + H₂. What do you see while H₂ is still forming, and what is left when the Mg runs out?','done']];
+ const [stem,ch,why,hint,code]=pick(IDEAS),keys=ch.map(c=>c[0]);
+ return ddMC({mode:'Lab practical · Gas lab ideas',equationHTML:RX,prompt:LP8A+stem,kind:'choice',answer:keys[0],options:shuffle(ch.map(([k,w])=>({key:k,html:k,why:w}))),sf:null,unit:'',hints:[hint],guide:[],finalExplain:why,video:'wet'},'lab8a.idea.'+code,keys);}
+
 /* Level 12: gas stoichiometry */
 const RXNS=[{eq:'2 NaN3(s) → 2 Na(s) + 3 N2(g)',a:'NaN3',ac:2,g:'N2',gc:3,ctx:'Air bags inflate when sodium azide, NaN₃, decomposes:'},
  {eq:'CaCO3(s) → CaO(s) + CO2(g)',a:'CaCO3',ac:1,g:'CO2',gc:1,ctx:'Heating limestone releases carbon dioxide:'},
@@ -803,6 +872,7 @@ const LEVELS=[
  {id:'molar',icon:'🔎',title:'Molar Mass & Mystery Gas',blurb:'M = grams ÷ moles',idea:'Molar mass is a gas’s ID number: <b>M = grams ÷ moles</b>, with moles from PV = nRT.',gen:()=>genMolar(),video:'mystery',courses:BOTH},
  {id:'dalton',icon:'🥤',title:'Partial Pressures',blurb:'Dalton’s law, mole fractions',idea:'Each gas in a mixture pushes in proportion to its moles: <b>P<sub>A</sub> = χ<sub>A</sub> P<sub>total</sub></b> and <b>P<sub>total</sub> = P₁ + P₂ + …</b>',gen:genDalton,video:'dalton',courses:BOTH},
  {id:'wet',icon:'💧',title:'Gas Over Water',blurb:'Subtract water vapor',idea:'Gas collected over water is “wet”: <b>P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub></b>.',gen:genWet,video:'wet',courses:BOTH},
+ {id:'lab8a',icon:'🧫',title:'Lab Practical: Find R',blurb:'Exp 8a: Mg + HCl',idea:'From the <b>CHEM 3A lab practical, Exp 8a</b>: Mg + 2 HCl → MgCl₂ + H₂. Moles of H₂ = moles of Mg (1 : 1). The H₂ is collected over water, so <b>P<sub>H₂</sub> = P<sub>room</sub> − P<sub>water</sub></b>. Then <b>R = PV ÷ nT</b>.',gen:genLab8a,video:'wet',courses:BOTH,extra:true/* v38: bonus topic, never counts toward stop mastery or Trail Blazer, so earned progress stays */},
  {id:'stoich',icon:'⚗️',title:'Gas Stoichiometry',blurb:'Reactions that make gas',idea:'grams → moles → <b>mole ratio</b> → moles of gas → liters (22.4 L at STP, or V = nRT/P).',gen:genStoich,video:'stoich',courses:BOTH},
  {id:'which',icon:'🎲',title:'Which Law?',blurb:'Pick the right card',idea:'Ask two questions: <b>Is something changing</b> (before → after)? Then <b>which of P, V, T, n change</b>? Anything that stays the same cancels out.',gen:()=>pick([genBoyle,genTemp,genAvog,genCombined,genIdeal])(),video:'tips',courses:BOTH},
  {id:'rms',icon:'🚀',title:'Molecular Speed',blurb:'u<sub>rms</sub> = √(3RT/M)',idea:'Same T = same kinetic energy, so lighter gases move faster: <b>u<sub>rms</sub> = √(3RT/M)</b> with M in kg/mol.',gen:genRMS,video:'speed',courses:ONLY1A},
@@ -812,7 +882,7 @@ const UNITS=[
  {id:'basics',icon:'🌡️',title:'Gas Basics',blurb:'Units & gas behavior',mb:'#fff0dc',ma:'#d6ab66',skills:['units','kmt'],courses:BOTH},
  {id:'change',icon:'🎈',title:'Changing Conditions',blurb:'Before → after',mb:'#e6f2ff',ma:'#82afd2',skills:['boyle','temp','avog','combined','which'],courses:BOTH},
  {id:'ideal',icon:'🧪',title:'One Set of Conditions',blurb:'Ideal gas, STP, molar mass',mb:'#e7f6e9',ma:'#7caf86',skills:['ideal','stp','molar'],courses:BOTH},
- {id:'mix',icon:'🥤',title:'Gas Mixtures',blurb:'Partial pressures',mb:'#fde7e7',ma:'#d48a8a',skills:['dalton','wet'],courses:BOTH},
+ {id:'mix',icon:'🥤',title:'Gas Mixtures',blurb:'Partial pressures',mb:'#fde7e7',ma:'#d48a8a',skills:['dalton','wet','lab8a'],courses:BOTH},
  {id:'rxn',icon:'⚗️',title:'Gas Reactions',blurb:'Gas stoichiometry',mb:'#f0e8fc',ma:'#ad8cce',skills:['stoich'],courses:BOTH},
  {id:'speed',icon:'🚀',title:'Speed & Real Gases',blurb:'Molecular speed, effusion',mb:'#e3f5f5',ma:'#6fb3b3',skills:['rms','graham','real'],courses:ONLY1A}];
 /* lab questions appear inside these topics (about 1 in 3 practice questions), never in worked examples or the Readiness Check */
@@ -868,7 +938,7 @@ const ACH=[['first','🌱','First Breath','Answer your first question correctly.
  ['solo','🦅','Solo Flyer','5 correct with no help.',p=>p.solo>=5],['boyle','🎈','Squeeze Play','Master Boyle’s Law.',()=>mastered('boyle')],['ideal','🧪','PV = nRT','Master the Ideal Gas Law.',()=>mastered('ideal')],
  ['mystery','🔎','Gas Detective','Master Molar Mass & Mystery Gas.',()=>mastered('molar')],['dalton','🥤','Partial to Pressure','Master Partial Pressures.',()=>mastered('dalton')],['explorer','🧭','Explorer','Try every Practice Quest for your class.',()=>courseQuests().every(q=>P.quests[q[0]])],
  ['lab','🔬','Lab Rat','Use the Piston Lab.',p=>p.lab>=1],['check','📋','Check-Up','Finish a Readiness Check.',p=>p.checks>=1],['ace','🏆','Ready for the Exam','Score 9 or 10 on a Readiness Check.',p=>p.bestCheck>=9],
- ['trail','🗺️','Trail Blazer','Master every Learn Trail level for your class.',()=>courseLevels().every(l=>mastered(l.id))]];
+ ['trail','🗺️','Trail Blazer','Master every Learn Trail level for your class.',()=>courseLevels().every(l=>l.extra||mastered(l.id))]];
 /* Puff's mood follows the feedback: good → correct, bad → oops, close/info/hint → thinking, new question → idle; victory for achievements, mastery and rank-ups */
 const PUFF_MOOD={good:'correct',bad:'oops',close:'thinking',info:'thinking'};let puffHold=0;
 function puffMood(m,hold){if(!hold&&Date.now()<puffHold)return;if(hold)puffHold=Date.now()+hold;const src='assets/mascot/puff-'+m+'.webp';
@@ -896,7 +966,7 @@ function setCourse(c){S.course=c;document.body.classList.toggle('course-3A',c===
 function setView(v){S.view=v;byId('skillRow').hidden=v!=='learn';byId('viewTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));byId('learnView').hidden=v!=='learn';byId('practiceView').hidden=v!=='practice';S.guideOn=v==='learn'||S.course==='3A';refresh();}
 function refresh(){if(S.view==='learn'){renderTrail();S.phase==='example'?newExample():newQuestion();}else{renderQuests();S.quest==='check'?startQuiz():newQuestion();}}
 function stars(id){const p=P.levels[id]||0,n=p>=6?3:p>=4?2:p>=2?1:0;return '<span class="stars">'+'★'.repeat(n)+'<span class="dim">'+'★'.repeat(3-n)+'</span></span>';}
-function unitPct(u){const sk=unitSkills(u);return sk.reduce((a,k)=>a+Math.min(6,P.levels[k]||0),0)/(6*sk.length);}
+function unitPct(u){const sk=unitSkills(u).filter(k=>!levelById(k).extra);return sk.reduce((a,k)=>a+Math.min(6,P.levels[k]||0),0)/(6*sk.length);}
 function renderTrail(){byId('trail').innerHTML=courseUnits().map((u,i)=>{const p=unitPct(u);return '<button type="button" class="pick unit'+(S.unit===u.id?' active':'')+(p>=1?' done':'')+'" data-unit="'+u.id+'" style="--mb:'+u.mb+';--ma:'+u.ma+'"><span class="stop">'+(p>=1?'✓':i+1)+'</span><span class="ico art"><img src="assets/menu/mode-'+u.id+'.webp" width="46" height="46" alt="" aria-hidden="true"></span><span class="ptxt"><b>'+esc(u.title)+'</b><small>'+esc(u.blurb)+'</small></span><span class="meter"><span style="width:'+Math.round(p*100)+'%"></span></span></button>'}).join('');renderSkills();}
 function renderSkills(){const box=byId('skillRow');const u=unitById(S.unit),sk=unitSkills(u);box.hidden=S.view!=='learn'||sk.length<2;if(box.hidden)return;
  box.innerHTML=sk.map(k=>{const l=levelById(k),p=Math.min(6,P.levels[k]||0);return '<button type="button" class="skill'+(S.level===k?' on':'')+'" data-skill="'+k+'"><span>'+l.icon+'</span>'+esc(l.title)+(p>=6?' <i>★</i>':'')+'</button>';}).join('');}
@@ -1005,7 +1075,7 @@ function checkAnswer(){const q=S.q,raw=byId('answer').value.trim();if(q.done)ret
  if(sfOff)return feedback('close',sfCloseMsg(raw,q.sf,esc(fmt(q.answer,q.sf))+' '+unitHTML(q.unit))+score(q));
  feedback('good','Correct! '+esc(fmt(q.answer,q.sf))+' '+unitHTML(q.unit)+'.'+score(q));}
 /* wrong-choice reason from the shared question bank (questionbank/whys.js) */
-function qbOpt(q,k){try{const o=q.options||[],a=o.find(x=>x.key===q.answer),p=o.find(x=>x.key===k);return a&&p?qbWhy({skill:'gaslaws.'+(q.mode||q.kind||''),prompt:(q.prompt||'')+' '+(q.equationHTML||''),choices:o.map(x=>x.html),answer:a.html,explain:q.finalExplain||q.explain||''},p.html):''}catch(e){return ''}}
+function qbOpt(q,k){try{const o=q.options||[],a=o.find(x=>x.key===q.answer),p=o.find(x=>x.key===k);if(p&&p.why)return p.why;return a&&p?qbWhy({skill:'gaslaws.'+(q.mode||q.kind||''),prompt:(q.prompt||'')+' '+(q.equationHTML||''),choices:o.map(x=>x.html),answer:a.html,explain:q.finalExplain||q.explain||''},p.html):''}catch(e){return ''}}
 function checkChoice(k){const q=S.q;if(q.done||q.scored)return;try{if(q.mc&&q.firstPick==null)q.firstPick=q.mc.choices.indexOf(k);}catch(e){}tried(q);const btn=byId('choiceBox').querySelector('[data-choice="'+CSS.escape(k)+'"]');btn?.classList.add(k===q.answer?'right':'wrong');
  if(q.quiz){if(k!==q.answer){ddSlip(q,'choice');byId('choiceBox').querySelector('[data-choice="'+CSS.escape(q.answer)+'"]')?.classList.add('right');}return quizResult(q,k===q.answer);}
  if(k===q.answer){byId('choiceBox').querySelectorAll('button').forEach(b=>b.disabled=true);feedback('good',(q.finalExplain||'Correct!')+score(q));}else{btn&&(btn.disabled=true);ddSlip(q,'choice');wrong(q);feedback('bad','Not that one. '+(qbOpt(q,k)||(q.hints?.[0]?'Hint: '+q.hints[0]:'Try again.')));}}
@@ -1267,16 +1337,37 @@ function labApply(q){const a=q.lab.apply;Object.assign(q,{kind:a.kind,answer:a.a
  renderGuide();(a.kind==='choice'?byId('choiceBox'):byId('answerRow')).scrollIntoView({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});if(a.kind!=='choice')byId('answer').focus({preventScroll:true});}
 byId('labQ').onclick=e=>{const p=e.target.closest('[data-lp]');if(p)return labPredict(p.dataset.lp);const x=e.target.closest('[data-le]');if(x&&!x.disabled)return labExplain(x.dataset.le);};
 
+/* ===== v38 Lab Bench: the CHEM 3A lab practical's Collect Hydrogen Gas station (Exp 8a), shown through games/brand/labbench.v1.js.
+   The bench itself lives in ItsDrDan/labpractical (one copy). It sits under the Learn Trail stops; ?open=bench (or ?mode=bench) opens it.
+   Picking a trail stop, the other view, or "Back to Gas Mixtures" leaves it. ===== */
+const BENCH_MODE='Lab Bench: Collect H₂ Gas';
+let benchLoaded=false,benchRuns=0;try{benchRuns=+(localStorage.getItem('gaslaws.benchRuns')||0)}catch(e){}
+function benchCount(){byId('benchCount').textContent=benchRuns?benchRuns+' finished':'New';}
+function exitBench(){if(!document.body.classList.contains('gbench-on'))return;document.body.classList.remove('gbench-on');byId('benchCard').hidden=true;byId('benchPick').classList.remove('active');}
+function enterBench(){if(S.view!=='learn')setView('learn');document.body.classList.add('gbench-on');byId('benchCard').hidden=false;byId('benchPick').classList.add('active');benchCount();
+ if(!benchLoaded&&window.ddBench){benchLoaded=true;ddBench.mount(byId('benchMount'),'gas',{note:'',
+  onStep:(ok,step)=>{try{window.ddTrack&&ddTrack({game:'gaslaws',course:S.course,mode:BENCH_MODE,topic:'Collect Hydrogen Gas · '+step,correct:!!ok,item:'bench.gas.'+String(step).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''),pick:ok?0:1,key:0,ver:'out1'})}catch(e){}},
+  onDone:()=>{benchRuns++;try{localStorage.setItem('gaslaws.benchRuns',benchRuns)}catch(e){}benchCount();}});}
+ else if(!benchLoaded)byId('benchMount').innerHTML='<p class="note-small">The lab bench could not load. <a href="https://itsdrdan.github.io/labpractical/?bench=gas" target="_blank" rel="noopener">Open it in a new tab ↗</a></p>';
+ if(window.ddView)ddView.toQuestion(byId('benchCard'));}
+byId('benchPick').onclick=enterBench;
+byId('benchLeave').onclick=()=>{const b=byId('trail').querySelector('[data-unit="mix"]');if(b)b.click();else exitBench();};
+/* any trail stop (capture: runs before the trail's own handler) or the other view leaves the bench */
+byId('trail').addEventListener('click',e=>{if(e.target.closest('[data-unit]'))exitBench();},true);
+{const prevSetView=setView;setView=function(v){exitBench();prevSetView(v);};}
+
 (function init(){let c='';/* v37: italic variables on the Reference sheet (shared mathfmt) */if(window.ddMath)document.querySelectorAll('#sheetLaws .law>span,#sheetLaws .keyvals>div').forEach(e=>e.innerHTML=mT(e.innerHTML));try{c=(new URLSearchParams(location.search).get('course')||'').toUpperCase().replace('CHEM','').trim()}catch(e){}renderStatus();renderBadges();byId('viewTabs').querySelector('[data-view="learn"]').classList.add('active');setCourse(['3A','1A'].includes(c)?c:DEFAULT_COURSE);
  /* deep links for the demo library: ?quest=lab opens a Practice Quest (any quest id, e.g. lab); ?open=lab opens the free-play Piston Lab panel */
- let dq='',dopen='';try{const u=new URLSearchParams(location.search);dq=(u.get('quest')||'').toLowerCase();dopen=(u.get('open')||'').toLowerCase();}catch(e){}
+ let dq='',dopen='';try{const u=new URLSearchParams(location.search);dq=(u.get('quest')||'').toLowerCase();dopen=(u.get('open')||'').toLowerCase();if((u.get('mode')||'').toLowerCase()==='bench')dopen='bench';}catch(e){}
  if(dq&&(dq==='check'||courseQuests().some(q=>q[0]===dq))){S.quest=dq;S.quiz=null;setView('practice');ensurePlay();}
+ else if(dopen==='bench'){/* v38: the Lab Bench; the shared bench script loads with defer, so open it once the page has loaded */if(document.readyState==='complete')enterBench();else addEventListener('load',enterBench,{once:true});}
  else if(dopen==='lab'){const d=byId('labSection'),go=()=>d.scrollIntoView({block:'start',behavior:'auto'});d.open=true;go();if(document.readyState!=='complete')addEventListener('load',go,{once:true});}
  /* first-time tour (games/brand/tour.v2.js): once per device for a new student; never over a deep link; 🧭 Tour replays it */
  if(window.ddTour)ddTour.init({id:'gaslaws',button:'#tourSlot',isNew:()=>!P.attempts&&!P.xp,auto:()=>!dq&&!dopen,steps:[
   ['#course','Pick your class first: <b>CHEM 3A</b> or <b>CHEM 1A</b>. It sets which problems you get.'],
   ['#viewTabs','<b>Learn Trail</b> teaches one idea at a time. <b>Practice Quests</b> are mixed problems on your own for XP. New? Start with Learn Trail.'],
-  ['#trail','The stops on the trail. Start at <b>1</b>. Each stop goes: watch an example, try one with help, then one on your own.'],
+  ['#trail','The stops on the trail. Start at <b>1</b>. Each stop goes: watch an example, try one with help, then one on your own. Under the stops is the 🧪 <b>Lab Bench</b> from the lab practical.'],
+  ['#benchPick','🧪 <b>Lab Bench: Collect H₂ Gas</b> is a real station from the <b>CHEM 3A lab practical</b> (Exp 8a): weigh the Mg, collect H₂ over water, read the gas tube, then use Dalton’s law to find R. Practice it now so lab day feels familiar.'],
   ['#coach','The <b>blue bar</b> always says what to do next. Stuck? Read it first.'],
   ['#helpActions','<b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer, but that problem earns less XP. After a right answer, <b>Next question →</b> shows up right under the explanation.'],
   ['#next','Want a different problem? Tap <b>Skip ↻</b>.'],
