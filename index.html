@@ -468,10 +468,18 @@ const frac=(t,b)=>'<span class="fraction"><span class="num">'+t+'</span><span cl
    each worked line centered on its own line. Display only: answers, grading and wording never change. mT = prompts, options, hints;
    mD = worked steps and explanations. A slash between two variable groups (P₁V₁/P₂, PV/RT) also becomes a stacked fraction. */
 if(window.ddMath)ddMath.config({vars:['P','V','n','T','R','M','m','d','u','χ'],coef:['R','n'],delta:''});
-const MV='(?:[PVnTRMmdu]|χ)(?:<sub>[^<]*</sub>|[₀-₉]+)?',SLASH=new RegExp('(?<![A-Za-z0-9₀-₉·])((?:'+MV+')+)/(\\((?:'+MV+')+\\)|(?:'+MV+')+)(?![A-Za-z0-9(₀-₉])','g');
+const MV='(?:[PVnTRMmdu]|χ)(?:<sub>[^<]*</sub>|[₀-₉]+)?',SLASH=new RegExp('((?:'+MV+')+)/(\\((?:'+MV+')+\\)|(?:'+MV+')+)(?![A-Za-z0-9(₀-₉])','y'),
+ SLASH_OK=(s,i)=>!(i>0&&/[A-Za-z0-9₀-₉·]/.test(s[i-1])); /* the slash group starts where the text before is not a letter, digit, subscript digit or · */
+/* No regex lookbehind anywhere (iOS Safari < 16.4 cannot parse one, and then the whole script fails).
+   lbReplace(s, alts) acts like s.replace(/alt1|alt2|…/g, …) where each alternative had a lookbehind: at each position the
+   alternatives are tried in order; ok(s,i) is the lookbehind test on the text before i, re is a sticky (y) regex holding the
+   rest (lookaheads are fine), rep(m) gives the replacement. A failed test consumes nothing, as with a lookbehind. */
+function lbReplace(s,alts){let out='',i=0;const n=s.length;
+ while(i<n){let m=null,a;for(a of alts){if(a.ok&&!a.ok(s,i))continue;a.re.lastIndex=i;m=a.re.exec(s);if(m)break}
+  if(m&&m[0]){out+=a.rep(m);i+=m[0].length}else{out+=s[i];i++}}return out}
 /* a variable with a written subscript (P<sub>1</sub>, V<sub>2</sub>, P<sub>total</sub>) is italic: set here, since mathfmt (6940e0b) leaves a letter before <sub> upright */
 const vSub=t=>t.replace(/(^|[^A-Za-z0-9])([PVnTRMmdu]|χ)(?=<sub>)/g,(m,a,x)=>a+ddMath.v(x));
-const mPre=h=>String(h).split(/(<(?!\/?sub\b)[^>]*>)/).map((p,i)=>i%2?p:vSub(p.replace(SLASH,(m,a,b)=>ddMath.fr(ddMath.ts(vSub(a)),ddMath.ts(vSub(b.replace(/^\((.*)\)$/,'$1'))))).replace(/½mu²/g,'½'+ddMath.v('m')+ddMath.v('u')+'²'))).join('');
+const mPre=h=>String(h).split(/(<(?!\/?sub\b)[^>]*>)/).map((p,i)=>i%2?p:vSub(lbReplace(p,[{re:SLASH,ok:SLASH_OK,rep:([m,a,b])=>ddMath.fr(ddMath.ts(vSub(a)),ddMath.ts(vSub(b.replace(/^\((.*)\)$/,'$1'))))}]).replace(/½mu²/g,'½'+ddMath.v('m')+ddMath.v('u')+'²'))).join('');
 const mT=h=>window.ddMath&&h?ddMath.ts(mPre(h)):h;
 /* mD: a step that continues the line above ("= 0.0160 kg/mol") is centered too; a sig-fig note after a worked line, "(3 sig figs, …)", sits under it */
 /* a long setup fraction in a centered line may wrap between its (…)(…) factors on a phone, never inside one (done before ddMath, so its own factor split never cuts into this fraction markup) */

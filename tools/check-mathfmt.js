@@ -13,6 +13,7 @@ const N = +process.argv[2] || 150;
 
 /* ---- load the page's inline scripts with a do-nothing DOM ---- */
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+if (/\(\?<[=!]/.test(html)) { console.log('FAIL index.html has a regex lookbehind: iOS Safari before 16.4 cannot parse it and the whole script fails'); process.exit(1); }
 const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const stub = () => { const f = function () { return p }; const p = new Proxy(f, { get(t, k) { if (k === Symbol.toPrimitive) return () => ''; if (k === 'length') return 0; if (k === Symbol.iterator) return function* () {}; if (k === 'then') return undefined; return p }, set() { return true }, apply() { return p }, construct() { return p }, has() { return true } }); return p };
 const D = stub(), store = {};
