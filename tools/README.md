@@ -23,4 +23,8 @@ Loads `index.html` in Chromium at a phone size (390×844, touch) and a desktop s
 
 Runs the page's script in Node (no browser) and generates questions in every Learn Trail topic and Practice Quest for CHEM 3A and CHEM 1A, Piston Lab included. Every student-facing text goes through the same display helpers the page uses (`mT` for prompts, options, hints, cards; `mD` for worked steps and explanations), which call the shared `games/brand/mathfmt.v1.js` (OpenStax-style italic variables, stacked fractions, centered worked lines). Fails if `ddMath.verify()` says the wording changed, if a centered equation is empty or inside a button, if a fraction has an empty part, or if a phase label, a unit after a number, a formula letter or a non-variable is italic. Needs the `games` clone next to this repo.
 
-Changelog: v37 (2026-12-08) OpenStax-style equations: worked steps on centered lines, stacked fractions (also P₁V₁/P₂ and PV/RT), italic P, V, n, T, R, M, m, d, u, χ, long setups wrap between factors on a phone. Display only.
+`node tools/check-3a-gating.js [n]` (default n = 3000 per generator; v40)
+
+Runs the page's script in Node as a CHEM 3A student. Checks that the 3A view includes non-STP molar-mass and mystery-gas problems (about half; atm or mmHg, n = PV/RT step), the Dalton balloon (He + H₂) and rigid-tank (P₁/n₁ = P₂/n₂) problems, Ideal Gas Law solved for T, and volume-to-volume gas stoichiometry at STP, and recomputes every answer from the numbers in the prompt with its own R, +273.15, 760 mmHg/atm and molar masses.
+
+Changelog: v40 (2026-12-09) CHEM 3A gating (class-method alignment batch 3): the 3A items above. v37 (2026-12-08) OpenStax-style equations: worked steps on centered lines, stacked fractions (also P₁V₁/P₂ and PV/RT), italic P, V, n, T, R, M, m, d, u, χ, long setups wrap between factors on a phone. Display only.
