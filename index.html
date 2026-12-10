@@ -443,7 +443,7 @@ const byId=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const DEFAULT_COURSE='3A';
 const STORE='drdan.gaslaws.v25';
-const R=0.082058,RJ=8.3144,RS='0.08206',VM=22.4,KOFF=273.15;
+const R=0.08206,RJ=8.3144,RS='0.08206',VM=22.4,KOFF=273.15;
 
 /* ---------- 1. number + text helpers ---------- */
 const sup=s=>String(s).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||'⁻');
