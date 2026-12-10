@@ -32,7 +32,7 @@
     "STP",
     "density"
   ],
-  "version": "42",
+  "version": "42.1",
   "status": "working",
   "provides": [
     {
