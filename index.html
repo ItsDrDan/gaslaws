@@ -421,7 +421,7 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
     <div class="law"><b>Avogadro (V, n direct)</b><span><span class="fraction"><span class="num">V<sub>1</sub></span><span class="den">n<sub>1</sub></span></span> = <span class="fraction"><span class="num">V<sub>2</sub></span><span class="den">n<sub>2</sub></span></span></span></div>
     <div class="law"><b>Combined</b><span><span class="fraction"><span class="num">P<sub>1</sub>V<sub>1</sub></span><span class="den">T<sub>1</sub></span></span> = <span class="fraction"><span class="num">P<sub>2</sub>V<sub>2</sub></span><span class="den">T<sub>2</sub></span></span></span></div>
     <div class="law"><b>Ideal gas</b><span>PV = nRT</span></div>
-    <div class="law"><b>Molar volume (STP)</b><span>1 mol = 22.4 L at 273 K, 1.00 atm</span></div>
+    <div class="law"><b>Molar volume (STP)</b><span>1 mol = 22.4 L at 273.15 K, 1.00 atm</span></div>
     <div class="law"><b>Molar mass</b><span>M = <span class="fraction"><span class="num">m</span><span class="den">n</span></span></span></div><div class="law c1a"><b>Gas density (1A)</b><span>d = <span class="fraction"><span class="num">PM</span><span class="den">RT</span></span></span></div>
     <div class="law"><b>Dalton</b><span>P<sub>total</sub> = P<sub>A</sub> + P<sub>B</sub> + … &nbsp;·&nbsp; χ<sub>A</sub> = <span class="fraction"><span class="num">n<sub>A</sub></span><span class="den">n<sub>total</sub></span></span> &nbsp;·&nbsp; P<sub>A</sub> = χ<sub>A</sub>P<sub>total</sub></span></div>
     <div class="law"><b>Gas over water</b><span>P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub></span></div>
@@ -646,15 +646,15 @@ function genCombined(){const c=C(),vu=pick(['L','mL']),stp=Math.random()<.2,pu=c
  const P1v=stp?(pu==='atm'?1.00:760):pu==='atm'?rnd(0.600,3.00):rnd(500,999),V1v=vu==='L'?rnd(1.00,25.0):rnd(150,900);
  let P2v=pu==='atm'?rnd(0.400,6.00):rnd(400,999,3);const mixed=c==='1A'&&!stp&&pu==='mmHg'&&Math.random()<.4;let pu2=pu;if(mixed){pu2='atm';P2v=rnd(0.500,2.50);}const P2same=P2v/PU[pu2]*PU[pu];
  const what=Math.random()<.7||c==='3A'?'V':'P';
- const pre=stp?`A ${meas(V1v,vu)} balloon at STP (${meas(1,'atm')} and 273 K)`:`A gas sample occupies ${meas(V1v,vu)} at ${meas(P1v,pu)} and ${tC(t1)}.`;
- const guide=[];const KT1=stp?273:Kof(t1);
+ const pre=stp?`A ${meas(V1v,vu)} balloon at STP (${meas(1,'atm')} and 273.15 K)`:`A gas sample occupies ${meas(V1v,vu)} at ${meas(P1v,pu)} and ${tC(t1)}.`;
+ const guide=[];const KT1=stp?273.15:Kof(t1);
  if(!stp)guide.push(kStep(T1,t1));guide.push(kStep(T2,t2));
  if(what==='V'){const ans=P1v*V1v*Kof(t2)/(KT1*P2same);if(mixed)guide.push({...pStep(P2v,pu2,P2,pu),ask:`Pressures must match. Convert ${P2} = ${fmt(P2v)} atm to mmHg.`});
-  guide.push(solveStep('Solve',`Solve for ${V2} = ${P1}${V1}${T2}/(${T1}${P2}).`,`${V2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273':Ks(t1)} K)(${fmt(P2same,4)} ${pu})`)}`,ans,vu));
+  guide.push(solveStep('Solve',`Solve for ${V2} = ${P1}${V1}${T2}/(${T1}${P2}).`,`${V2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273.15':Ks(t1)} K)(${fmt(P2same,4)} ${pu})`)}`,ans,vu));
   return {mode:'Combined gas law',equationHTML:`${frac(P1+V1,T1)} = ${frac(P2+V2,T2)}`,prompt:(stp?pre+' is taken to':pre+' The conditions change to')+` ${meas(P2v,pu2)} and ${tC(t2)}. What is the new volume?`,kind:'numeric',answer:ans,unit:vu,sf:3,
    hints:['P, V and T are all changing, so use the combined gas law.','Convert temperatures to K'+(mixed?' and make the pressure units match.':'.')],guide,traps:[celsiusTrap(t1&&t2?P1v*V1v*t2/(t1*P2same):NaN)],video:'combined'};}
  const V2v=vu==='L'?r3(V1v*rnd(0.4,1.8,2)):r3(V1v*rnd(0.4,1.8,2)),ans=P1v*V1v*Kof(t2)/(KT1*V2v);
- guide.push(solveStep('Solve',`Solve for ${P2} = ${P1}${V1}${T2}/(${T1}${V2}).`,`${P2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273':Ks(t1)} K)(${fmt(V2v)} ${vu})`)}`,ans,pu));
+ guide.push(solveStep('Solve',`Solve for ${P2} = ${P1}${V1}${T2}/(${T1}${V2}).`,`${P2} = ${frac(`(${fmt(P1v)} ${pu})(${fmt(V1v)} ${vu})(${Ks(t2)} K)`,`(${stp?'273.15':Ks(t1)} K)(${fmt(V2v)} ${vu})`)}`,ans,pu));
  return {mode:'Combined gas law',equationHTML:`${frac(P1+V1,T1)} = ${frac(P2+V2,T2)}`,prompt:(stp?pre+' is moved to':pre+' It is moved to')+` a ${meas(V2v,vu)} container at ${tC(t2)}. What is the new pressure in ${pu}?`,kind:'numeric',answer:ans,unit:pu,sf:3,
   hints:['Use the combined gas law and solve for P₂.','Temperatures must be in kelvins.'],guide,traps:[celsiusTrap(t1&&t2?P1v*V1v*t2/(t1*V2v):NaN)],video:'combined'};}
 
@@ -687,7 +687,7 @@ function genIdeal(){const c=C(),g=pick(['N2','O2','CO2','He','Ar','CH4','Cl2','N
 
 /* Level 8: STP molar volume */
 function genSTP(){const g=pick(['CH4','O2','N2','CO2','He','NH3','Ar','H2','C3H8','SO2']),M=molarMass(g),t=pick(['g2L','L2g','m2L','L2m','g2L']);
- const head=`At STP (273 K and 1.00 atm), 1 mol of any gas = 22.4 L.`;
+ const head=`At STP (273.15 K and 1.00 atm), 1 mol of any gas = 22.4 L.`;
  const mvStep=(n)=>solveStep('Liters',`Convert moles to liters using 22.4 L/mol.`,`${fmt(n,4)} mol × ${frac('22.4 L','1 mol')}`,n*VM,'L');
  if(t==='m2L'){const n=rnd(0.100,5.00);return {mode:'Molar volume (STP)',tpl:'stp.'+t,equationHTML:'1 mol gas = 22.4 L at STP',prompt:`What volume does ${meas(n,'mol')} of ${fhtml(g)} occupy at STP?`,kind:'numeric',answer:n*VM,unit:'L',sf:3,hints:[head,'Multiply moles by 22.4 L/mol.'],guide:[mvStep(n)],traps:[{v:n/VM,msg:'You divided. Moles → liters means <b>multiply</b> by 22.4 L/mol.'}],video:'stp'};}
  if(t==='L2m'){const L=rnd(1.00,60.0),n=L/VM;return {mode:'Molar volume (STP)',tpl:'stp.'+t,equationHTML:'1 mol gas = 22.4 L at STP',prompt:`How many moles of ${fhtml(g)} are in ${meas(L,'L')} at STP?`,kind:'numeric',answer:n,unit:'mol',sf:3,hints:[head,'Divide liters by 22.4 L/mol.'],guide:[solveStep('Moles','Convert liters to moles.',`${fmt(L)} L × ${frac('1 mol','22.4 L')}`,n,'mol')],traps:[{v:L*VM,msg:'Flip the factor: liters on the bottom so they cancel.'}],video:'stp'};}
@@ -880,7 +880,7 @@ const LEVELS=[
  {id:'avog',icon:'➕',title:'Avogadro’s Law',blurb:'More moles, more volume',idea:'Add gas, the balloon grows: <b>V₁/n₁ = V₂/n₂</b> (P and T constant).',gen:genAvog,video:'avog',courses:BOTH},
  {id:'combined',icon:'🧩',title:'Combined Gas Law',blurb:'P, V and T all change',idea:'When P, V and T all change: <b>P₁V₁/T₁ = P₂V₂/T₂</b>. Cancel anything that stays the same.',gen:genCombined,video:'combined',courses:BOTH},
  {id:'ideal',icon:'🧪',title:'Ideal Gas Law',blurb:'PV = nRT',idea:'One set of conditions? Use <b>PV = nRT</b> with R = 0.08206 L·atm/(mol·K): P in atm, V in L, T in K.',gen:genIdeal,video:'ideal',courses:BOTH},
- {id:'stp',icon:'📦',title:'Molar Volume (STP)',blurb:'1 mol = 22.4 L',idea:'At STP (273 K, 1.00 atm), <b>1 mol of any gas = 22.4 L</b>. Use it like molar mass.',gen:genSTP,video:'stp',courses:BOTH},
+ {id:'stp',icon:'📦',title:'Molar Volume (STP)',blurb:'1 mol = 22.4 L',idea:'At STP (273.15 K, 1.00 atm), <b>1 mol of any gas = 22.4 L</b>. Use it like molar mass.',gen:genSTP,video:'stp',courses:BOTH},
  {id:'molar',icon:'🔎',title:'Molar Mass & Mystery Gas',blurb:'M = grams ÷ moles',idea:'Molar mass is a gas’s ID number: <b>M = grams ÷ moles</b>, with moles from PV = nRT.',gen:()=>genMolar(),video:'mystery',courses:BOTH},
  {id:'dalton',icon:'🥤',title:'Partial Pressures',blurb:'Dalton’s law, mole fractions',idea:'Each gas in a mixture pushes in proportion to its moles: <b>P<sub>A</sub> = χ<sub>A</sub> P<sub>total</sub></b> and <b>P<sub>total</sub> = P₁ + P₂ + …</b>',gen:genDalton,video:'dalton',courses:BOTH},
  {id:'wet',icon:'💧',title:'Gas Over Water',blurb:'Subtract water vapor',idea:'Gas collected over water is “wet”: <b>P<sub>gas</sub> = P<sub>total</sub> − P<sub>H₂O</sub></b>.',gen:genWet,video:'wet',courses:BOTH},
