@@ -323,6 +323,7 @@ main.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (v41) -->
 <script src="https://itsdrdan.github.io/games/brand/labbench.v1.js" defer></script><!-- shared lab practical benches (never edited; a change is a new version) -->
 <style>/* v38 Lab Bench: the lab practical's Collect Hydrogen Gas station (Exp 8a), shown through games/brand/labbench.v1.js */
 #benchFold .fold-body{padding:0 16px 14px}#benchFold .bench-pick{margin:0}
@@ -1091,7 +1092,18 @@ function checkChoice(k){const q=S.q;if(q.done||q.scored)return;try{if(q.mc&&q.fi
  if(q.quiz){if(k!==q.answer){ddSlip(q,'choice');byId('choiceBox').querySelector('[data-choice="'+CSS.escape(q.answer)+'"]')?.classList.add('right');}return quizResult(q,k===q.answer);}
  if(k===q.answer){byId('choiceBox').querySelectorAll('button').forEach(b=>b.disabled=true);feedback('good',(q.finalExplain||'Correct!')+score(q));}else{btn&&(btn.disabled=true);ddSlip(q,'choice');wrong(q);feedback('bad','Not that one. '+(qbOpt(q,k)||(q.hints?.[0]?'Hint: '+q.hints[0]:'Try again.')));}}
 function hint(){const q=S.q;q.usedHelp=true;const i=Math.min(S.hint,q.hints.length-1);byId('hintBox').className='detail show';puffMood('thinking');byId('hintBox').innerHTML='<h3>💡 Hint '+(i+1)+' of '+q.hints.length+'</h3>'+mT(q.hints[i]);S.hint=Math.min(i+1,q.hints.length-1);}
-function solution(){const q=S.q;if(!q.tried&&!q.firstSlip)q.firstSlip='revealed';ddLog(q,false);q.usedHelp=q.solutionShown=true;byId('solution').className='detail show';if(q.eq&&!q.cardOK){q.cardOK=true;renderCards();renderGuide();}byId('solution').innerHTML='<h3>👀 Worked solution</h3>'+(q.eq?'<p class="stepnote"><b>Equation:</b> '+mT(cardWhy(q))+' ('+cardBy(q.eq).name+')</p>':'')+((q.solSteps||q.guide)?.length?'<ol class="sol-steps">'+(q.solSteps||q.guide).map(s=>'<li><b>'+esc(s.title)+':</b> '+mD(s.explain)+'</li>').join('')+'</ol>':'')+'<div class="stepnote final-line">'+(mD(q.finalExplain)||'Answer: <b>'+answerText(q)+'</b>')+'</div><div class="note-small">Viewing the solution earns 3 XP and does not count toward your streak.</div>';revealQ(byId('solution'));}
+/* v41 "How we solve it in class" card (shared games/brand/methods.v1.js), shown in the worked solution (after 👀 Show answer only), picked from
+   the question type. Gas stoichiometry reuses the stoich.* cards (Stoichiometry Quest). 1A-only types (density, speeds, effusion, van der Waals) get none. */
+const METHOD_OF={'°C → K':'gas.units','°F → K':'gas.units','mL → L':'gas.units','Pressure units':'gas.units','Lab practical · mmHg → atm':'gas.units',
+ 'Kinetic molecular theory':'gas.kmt','Predict the change':'gas.relationship','Gas laws in real life':'gas.relationship','Name the law':'gas.relationship',
+ 'Boyle’s law':'gas.relationship','Charles’s law':'gas.relationship','Gay-Lussac’s law':'gas.relationship','Avogadro’s law':'gas.relationship','Combined gas law':'gas.combined',
+ 'Ideal gas law':'gas.ideal','Lab practical · Experimental R':'gas.ideal','Molar volume (STP)':'gas.molarVolume','Gas density (STP)':'gas.molarVolume',
+ 'Molar mass of a gas':'gas.molarMass','Mystery gas':'gas.molarMass','Dalton’s law':'gas.dalton','Partial pressure (particles)':'gas.dalton','Mole fraction & partial pressure':'gas.dalton',
+ 'Air composition':'gas.dalton','Partial pressure (balloon)':'gas.dalton','Adding gas to a rigid tank':'gas.dalton','Gas over water':'gas.overWater','Lab practical · Pressure of H₂ (Dalton’s law)':'gas.overWater',
+ 'Gas stoichiometry (STP)':'stoich.gasSTP','Gas stoichiometry':'stoich.gasIdeal','Lab practical · Moles of H₂':'stoich.mass','Lab practical · Theoretical yield of H₂':'stoich.mass'};
+function methodId(q){if(!q)return '';const m=q.realMode||q.mode||'';if(m==='Volume to volume')return /STP/.test(q.prompt||'')?'stoich.gasSTP':'';if(q.lab)return q.lab.fam==='swap'?'gas.kmt':/^(boyle|charles|gay|avog|pn)/.test(q.lab.fam||'')?'gas.relationship':'';return METHOD_OF[m]||'';}
+function methodCard(q){const id=window.ddMethod?methodId(q):'';return id?ddMethod.html(id):'';}
+function solution(){const q=S.q;if(!q.tried&&!q.firstSlip)q.firstSlip='revealed';ddLog(q,false);q.usedHelp=q.solutionShown=true;byId('solution').className='detail show';if(q.eq&&!q.cardOK){q.cardOK=true;renderCards();renderGuide();}byId('solution').innerHTML='<h3>👀 Worked solution</h3>'+(q.eq?'<p class="stepnote"><b>Equation:</b> '+mT(cardWhy(q))+' ('+cardBy(q.eq).name+')</p>':'')+((q.solSteps||q.guide)?.length?'<ol class="sol-steps">'+(q.solSteps||q.guide).map(s=>'<li><b>'+esc(s.title)+':</b> '+mD(s.explain)+'</li>').join('')+'</ol>':'')+methodCard(q)+'<div class="stepnote final-line">'+(mD(q.finalExplain)||'Answer: <b>'+answerText(q)+'</b>')+'</div><div class="note-small">Viewing the solution earns 3 XP and does not count toward your streak.</div>';revealQ(byId('solution'));}
 /* readiness check */
 function startQuiz(){const core=S.course==='3A'?['units','kmt','boyle','temp','avog','combined','ideal','stp','molar','dalton','wet','stoich']:['kmt','boyle','temp','combined','ideal','stp','molar','dalton','wet','stoich','rms','graham','real'];
  const must=S.course==='3A'?['boyle','combined','ideal','stp','dalton']:['combined','ideal','molar','dalton','stoich'];const rest=shuffle(core.filter(x=>!must.includes(x))).slice(0,10-must.length);
@@ -1383,7 +1395,7 @@ byId('trail').addEventListener('click',e=>{if(e.target.closest('[data-unit]'))ex
   ['#skillRow','Some stops have two parts. Tap a part to switch.'],
   ['#trailSteps','Every stop has the same 3 steps. <b>1 Watch</b>: read a solved example, no typing. <b>2 Try with help</b>: solve one small step at a time. <b>3 On your own</b>: the whole problem, double points.'],
   ['#coach','The <b>blue bar</b> always says what to do next. Stuck? Read it first.'],
-  ['#helpActions','Stuck on a problem? <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer (less XP). <b>🎬 Video</b> opens a lesson from Dr. Dan. After a right answer, <b>Next question →</b> shows up under the explanation.'],
+  ['#helpActions','Stuck on a problem? <b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> shows the worked answer (less XP). Under it, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. <b>🎬 Video</b> opens a lesson from Dr. Dan. After a right answer, <b>Next question →</b> shows up under the explanation.'],
   ['#next','<b>Skip ↻</b> gives you a different problem.'],
   ['#benchFold','Extras, for when you want them. 🧪 <b>Lab Bench</b> is the real Collect H₂ Gas station from the <b>CHEM 3A lab practical</b> (Exp 8a). Try it before lab day.'],
   ['#labSection','🎈 <b>Piston Lab</b> is free play, no score: slide temperature, volume, and moles and watch the pressure.'],
