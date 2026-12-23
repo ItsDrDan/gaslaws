@@ -48,7 +48,7 @@ const seenMolar = { stp: 0, non: 0, atm: 0, mmHg: 0, mm: 0, mystery: 0 };
 for (let i = 0; i < N; i++) {
   const q = run('genMolar()'), t = txt(q.prompt);
   ok(!/kPa/.test(t), '3A molar-mass prompt uses kPa: ' + t);
-  const m = t.match(/A ([\d.,]+) g sample of a gas occupies ([\d.,]+) L (at STP|at ([\d.,]+) (atm|mmHg) and (-?\d+) °C)/);
+  const m = t.match(/An? ([\d.,]+) g sample of a gas occupies ([\d.,]+) L (at STP|at ([\d.,]+) (atm|mmHg) and (-?\d+) °C)/);
   if (!m) { ok(false, 'molar prompt not parsed: ' + t); continue; }
   const g = num(m[1]), V = num(m[2]);
   let n;
@@ -88,7 +88,7 @@ ok(seenD['Partial pressure (balloon)'] > 0 && seenD['Adding gas to a rigid tank'
 let nT = 0;
 for (let i = 0; i < N; i++) {
   const q = run('genIdeal()'); if (q.unit !== 'K') continue; nT++; const t = txt(q.prompt);
-  const m = t.match(/At what temperature \(in K\) will ([\d.,]+) (mol|g) of ([A-Z][A-Za-z0-9]*) exert ([\d.,]+) (atm|mmHg) in a ([\d.,]+) L container/);
+  const m = t.match(/At what temperature \(in K\) will ([\d.,]+) (mol|g) of ([A-Z][A-Za-z0-9]*) exert ([\d.,]+) (atm|mmHg) in an? ([\d.,]+) L container/);
   if (!m) { ok(false, 'ideal-T prompt not parsed: ' + t); continue; }
   const n = m[2] === 'mol' ? num(m[1]) : num(m[1]) / mm(m[3]), P = pToAtm(num(m[4]), m[5]), V = num(m[6]), T = P * V / (n * Rc);
   ok(near(q.answer, T, 0.003), `ideal T ${q.answer} vs ${T} :: ${t}`);
