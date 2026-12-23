@@ -71,7 +71,7 @@ const seenD = {};
 for (let i = 0; i < N; i++) {
   const q = run('genDalton()'), t = txt(q.prompt); seenD[q.mode] = (seenD[q.mode] || 0) + 1;
   if (q.mode === 'Partial pressure (balloon)') {
-    const m = t.match(/contains (\d+) mol of He\. Then (\d+) mol of H2/); if (!m) { ok(false, 'balloon prompt not parsed: ' + t); continue; }
+    const m = t.match(/contains (\d\.00) mol of He\. Then (\d\.00) mol of H2/); if (!m) { ok(false, 'balloon prompt not parsed: ' + t); continue; }
     const a = +m[1], b = +m[2]; ok(near(q.answer, b / (a + b) * 1.00), `balloon ${q.answer} vs ${b / (a + b)}`);
     ok(/Avogadro/.test(q.hints[0]), '3A balloon hint should use the class wording (Avogadro, match the outside pressure)');
   }
